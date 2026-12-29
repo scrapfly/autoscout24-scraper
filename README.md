@@ -9,7 +9,7 @@
 
 Pass your filtered search URL to `scrape_listings`. Pick the cars you want to compare and pass their listing URLs to `scrape_car_details`.
 
-[Guide](https://scrapfly.io/blog/posts/how-to-scrape-autoscout24) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/autoscout24-scraper.md)
+[Extracted fields](#extracted-fields) · [Guide](https://scrapfly.io/blog/posts/how-to-scrape-autoscout24) · [Python SDK](https://github.com/scrapfly/python-scrapfly) · [Live tests](https://github.com/scrapfly/scrapfly-scrapers/blob/ci-status/status/autoscout24-scraper.md)
 
 ## Choose a function
 
@@ -32,6 +32,76 @@ poetry run python run.py scrape_listings '{"url": "URL", "max_pages": 1}'
 The command prints JSON to standard output. Add `> result.json` to save it. A single call can fetch multiple pages and use [API credits](https://scrapfly.io/pricing). Only request data you have permission to access.
 
 If the command reports a missing argument, check the required inputs above. To test the launcher without sending requests, run `python -m unittest -v test_preview`.
+
+## Extracted fields
+
+Each JSON Schema lists common fields. A page may omit some of them.
+
+### `scrape_listings`
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "price": {
+        "type": "object",
+        "properties": {"priceFormatted": {"type": "string"}}
+      },
+      "url": {"type": "string"},
+      "location": {
+        "type": "object",
+        "properties": {
+          "countryCode": {"type": "string"},
+          "zip": {"type": "string"},
+          "city": {"type": "string"},
+          "street": {"type": ["string", "null"]}
+        }
+      },
+      "vehicle": {
+        "type": "object",
+        "properties": {
+          "make": {"type": "string"},
+          "model": {"type": ["string", "null"]},
+          "modelGroup": {"type": ["string", "null"]},
+          "transmission": {"type": "string"},
+          "fuel": {"type": "string"},
+          "mileageInKm": {"type": "string"}
+        }
+      },
+      "tracking": {
+        "type": "object",
+        "properties": {"firstRegistration": {"type": "string"}}
+      },
+      "vehicleDetails": {"type": "array", "items": {"type": "object"}}
+    }
+  }
+}
+```
+
+<details>
+<summary><code>scrape_car_details</code> · price, vehicle, seller, location</summary>
+
+```json
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "price": {
+        "type": "object",
+        "properties": {"priceFormatted": {"type": "string"}}
+      },
+      "vehicle": {"type": "object"},
+      "seller": {"type": "object"},
+      "location": {"type": "object"}
+    }
+  }
+}
+```
+
+</details>
 
 ## Source
 
